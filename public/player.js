@@ -80,6 +80,8 @@ const cards=[
 ];
 let info=null,action='',camera,loading=false,liveFrom=2620,ambient=0,lastPose=-1,requested=-1;
 let idleTimer,film=false,lastRender=-1;
+const flightTextures=['pool','roof','fish','room','tank','balcony'];
+const warmTextures=new Map();
 function caption(){
   const opening=current<501;
   document.body.classList.toggle('opening',opening);
@@ -122,28 +124,37 @@ async function prepare(){
   if(loading||reduced.matches||document.hidden)return;
   loading=true;
   try{
-    const keys=['pool','roof','fish','room','tank','balcony'];
-    window.photos=Object.fromEntries(keys.map(key=>[key,'media/'+key+'.webp']));
+    let textures;
     if(touchViewport.matches){
-      // Warm the browser's image cache in pairs, below the active tour video.
-      for(let i=0;i<keys.length;i+=2){
-        await Promise.all(keys.slice(i,i+2).map(key=>new Promise((resolve,reject)=>{
-          const image=new Image();
-          image.fetchPriority='low';
-          image.onload=resolve;
-          image.onerror=reject;
-          image.src=window.photos[key];
-        })));
-      }
+      // Ask for any remaining textures after the forward clip has a head start.
+      textures=await Promise.all(flightTextures.map(warmTexture));
     }
+    window.photos=Object.fromEntries(flightTextures.map((key,index)=>[key,textures?.[index]||flightTexture(key)]));
     await Promise.all([script('water.js'),script('flight.bundle.js')]);
     const render=await createFlight(live);delete window.photos;
+    warmTextures.clear();
     for(const t of [0,4,9]){
       await new Promise(requestAnimationFrame);render(t,t);
     }
     camera=render;
     lastPose=-1;wake();
-  }catch(err){camera=null;console.warn('Using the rendered frames.',err.message)}
+  }catch(err){
+    delete window.photos;
+    warmTextures.clear();
+    camera=null;
+    console.warn('Using the rendered frames.',err.message);
+  }
+}
+function flightTexture(key){return 'media/'+key+'.webp'}
+function warmTexture(key){
+  if(!warmTextures.has(key)){
+    const img=new Image();
+    img.fetchPriority='low';
+    img.src=flightTexture(key);
+    // Three.js can retry the URL if the speculative request fails.
+    warmTextures.set(key,img.decode().then(()=>img,()=>null));
+  }
+  return warmTextures.get(key);
 }
 live.addEventListener('webglcontextlost',e=>{e.preventDefault();camera=null;requested=-1;wake()});
 const stills=new Set([215, 430, 716, 1000, 1365, 1380, 1980, 1990, 2339, 2340, 2819, 2820, 2916, 2941, 3011, 3064, 3181, 3359]);
@@ -254,6 +265,11 @@ function advanceFrame(dt){
     const queued=pending;
     leg=null;current=target=move.to;pending=0;
     follow(current);
+    const textureIndex=scenic.indexOf(current)-1;
+    if(touchViewport.matches&&current>move.from&&!loading&&!reduced.matches
+      &&!navigator.connection?.saveData&&textureIndex>=0&&textureIndex<flightTextures.length){
+      warmTexture(flightTextures[textureIndex]);
+    }
     if(current===2819)segments.warmPoolFallback();
     if(queued&&neighbour(current,queued)!==current)advance(queued);
   }
@@ -340,7 +356,7 @@ function draw(now){
   }
   const visible=scrollY<travel+innerHeight*.80;
   const flightReady=touchViewport.matches
-    ? current>=1365&&!film&&segments.canPrepareFlight()
+    ? current>=1990&&!film&&segments.canPrepareFlight()
     : current>=1990;
   if(visible&&flightReady&&!loading)prepare();
   const moved=before!==current||lastPose!==current;
