@@ -1,0 +1,72 @@
+/* Keep the lobby doors out of the way of the first billboard reveal. */
+body.opening header{opacity:0;transform:translateY(-140%);pointer-events:none}
+header{transition:opacity .55s,transform .8s cubic-bezier(.16,1,.3,1),inset .46s}
+nav{gap:clamp(19px,2.25vw,44px)}
+header a,header button{letter-spacing:.14em}
+@media(max-width:1170px){
+  .menu{display:block}
+  nav{display:none;top:100%;background:var(--paper);width:100%;gap:0;padding:12px 0 24px}
+  nav.open{display:flex;flex-direction:column}
+}
+#arrival{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse,#172c43,#050a16);opacity:0;transition:opacity .44s}
+.loading #arrival{opacity:1}
+.loading .skip,.loading .intro .action{opacity:0;pointer-events:none}
+.meter{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;white-space:nowrap;color:#ffedd0;font:500 10px Arial,sans-serif;letter-spacing:.26em;text-transform:uppercase;text-shadow:0 1px 10px #0008}
+.meter i{background:#ebd8b355;width:clamp(85px,11vw,200px);height:1px}
+.meter i:before{content:'';display:block;height:1px;width:var(--amount,0%);background:#ffdfac;box-shadow:0 0 10px #ffce80}
+.meter output{width:42px;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+.caption.intro{bottom:9%;left:50%;right:auto;transform:translateX(-50%);text-shadow:none}
+.caption.intro::before{display:none}
+.intro .action{white-space:nowrap;background:transparent;border:1px solid #d5b98c99;color:#f3d7ac;padding:15px 23px;transition:background .4s,color .35s,opacity .6s;animation:none;letter-spacing:.23em}
+.intro .action:hover{color:#181512;background:#f7e8cf}
+.caption.show:not(.intro) h1{animation:none}
+.line{display:block;overflow:hidden;margin:-.1em -.08em;padding:.1em .08em}
+.line>span{display:block}
+.caption.show .line>span{animation:uncurl .72s cubic-bezier(.18,.75,.17,1) both}
+.caption.show .line:nth-child(2)>span{animation-delay:.125s}
+.caption:not(.intro) small{translate:0 calc(var(--drift,0px)*.5)}
+.caption:not(.intro) h1{translate:0 var(--drift,0px)}
+.caption:not(.intro) p{translate:0 calc(var(--drift,0px)*1.23)}
+.caption:not(.intro) button{translate:0 calc(var(--drift,0px)*1.5)}
+@keyframes uncurl{from{transform:translateY(107%) rotate(2deg)}to{transform:none}}
+.gallery{position:relative;aspect-ratio:1.56}
+.paging{background:var(--paper);color:var(--ink);position:absolute;bottom:0;right:0;display:flex;align-items:center;gap:7px}
+.paging span{font:500 11px Arial;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.paging button{font:24px Georgia;width:51px;height:50px;letter-spacing:0}
+.paging button:hover{background:#e6d7bf}
+.room-list{display:flex;gap:1.18vw;flex-wrap:wrap;padding-bottom:20px}
+.room-list button{padding:5px 0;border-bottom:1px solid transparent;color:#534e48;letter-spacing:.015em;text-transform:none;font:500 clamp(13px,1vw,17px) Arial}
+.room-list button:hover,.room-list button[aria-pressed=true]{color:#8d5927;border-color:currentColor}
+.featurecopy li{line-height:1.55}
+#amenities{margin:0 -6.3vw;display:grid;grid-template-columns:1fr 1fr;color:var(--paper);background:#101c2a;outline:none}
+.amenity-art{position:relative;min-height:clamp(440px,39vw,800px);background:#17110b}
+.amenity-art img,.amenity-art:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.amenity-art:after{content:'';background:linear-gradient(0deg,#050508ce,transparent 75%)}
+.amenity-art>div{position:absolute;z-index:1;bottom:11%;left:12.6%}
+#amenities .amenity-art small,#amenities summary:after{color:#f5cf95}
+.services{padding:clamp(42px,5.4vw,100px) 6.3vw;align-self:center}
+.services details{border-color:#f6f1e636}
+#hotel .services p{color:#d1d7dd;max-width:46ch}
+.services summary{padding:19px 30px 19px 0}
+.services summary:hover{color:#efcb91}
+form label+label{margin-top:15px}
+.pair label{margin:0}
+body.reading .caption{opacity:0}
+@media(max-aspect-ratio:4/5){
+  #arrival video{object-fit:contain;transform:scale(2.07);mask-image:linear-gradient(to bottom,transparent 37%,black 42%,black 58%,transparent 63%)}
+}
+@media(max-width:860px){
+  #amenities{grid-template-columns:1fr}
+  .amenity-art{min-height:350px}
+  .amenity-art>div{left:6.3vw}
+  .services{padding:30px 6.3vw 50px}
+  .room-list{gap:18px}
+  .caption.room h1 .line{display:inline}
+  .caption.room h1 .line>span{display:inline-block}
+  .caption.room h1 .line+.line{margin-left:.16em}
+  .paging button{width:44px;height:44px}
+  .paging span{font-size:10px}
+  .intro .action{padding:15px 17px;font-size:9px}
+  .caption.intro{bottom:13vh}
+}
+@media(prefers-reduced-motion:reduce){.caption>*{translate:none!important}}

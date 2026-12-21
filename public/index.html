@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071324">
+<title>Hotel Vesper · New York</title>
+<meta name="description" content="A cinematic tour of Hotel Vesper, a fictional New York hotel. Scroll from the streets of Midtown to the rooftop pool and explore a simulated stay.">
+<meta property="og:title" content="Hotel Vesper · New York">
+<meta property="og:description" content="A cinematic, interactive hotel portfolio. Explore Midtown after dark.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="hotel.css"><link rel="stylesheet" href="nocturne.css">
+<link rel="icon" href="media/mark.webp">
+<link rel="stylesheet" href="guest.css">
+</head>
+<body class="opening loading">
+<div id="arrival" role="status" aria-label="Loading Hotel Vesper">
+  <div class="meter"><span>New York</span><i></i><output>0%</output></div>
+</div>
+<div id="tour"><main aria-label="Hotel Vesper. Scroll to explore. Tap the view or use Space to play and pause. F for fullscreen. H to hide or restore controls.">
+  <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback src="media/cinema.mp4" aria-label="Hotel Vesper, from the streets of New York to a private balcony"></video>
+  <canvas id="still" width="1920" height="1080" hidden></canvas>
+  <canvas id="flight" width="1920" height="1080" hidden></canvas>
+<div class="caption" aria-label="Current view" inert>
+    <small></small>
+    <h1></h1>
+    <p></p>
+    <button class="action"><span></span><svg viewBox="0 0 32 16"><path d="M0 8h30m-7-7 7 7-7 7"/></svg></button>
+  </div>
+</main>
+</div>
+<header>
+  <a class="brand" href="#home" aria-label="Hotel Vesper home"><img src="media/mark.webp" alt=""><span>Hotel Vesper<small>New York</small></span></a>
+  <nav id="menu" aria-label="Explore the hotel">
+    <a href="#hotel">The Hotel</a>
+    <a href="#rooms">Rooms &amp; Suites</a>
+    <a href="#dining">Sky Lounge</a>
+    <a href="#location">Location</a>
+    <a href="#amenities">Amenities</a>
+  </nav>
+  <div class="controls">
+    <button class="expand" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    <button class="gold" id="plan">Check rates</button>
+    <button class="menu" aria-label="Hotel menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+  </div>
+</header>
+<a class="skip" href="#hotel">Skip to hotel <svg viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></a>
+<article id="hotel" tabindex="-1" aria-label="About Hotel Vesper">
+  <section class="introcopy">
+    <div><small>Midtown Manhattan &nbsp; · &nbsp; New York</small>
+    <h2>Hotel <em>Vesper</em></h2>
+    <p>127 East 44th Street, New York, NY 10017</p>
+    <a href="#location">Getting here &nbsp; ↓</a></div>
+    <div><p>Two blocks from Grand Central, 184 rooms rise above the brownstones of Midtown East. Take the glass elevator up for a late swim or watch the lights come on over a martini in the Sky Lounge.</p>
+    <div class="contact">+1 212 555 0148 &nbsp; · &nbsp; stay@vesper.example</div></div>
+  </section>
+  <div class="arrival-info">
+    <div><small>Check-in</small>From 3 pm</div>
+    <div><small>Check-out</small>By noon</div>
+    <div><small>Nearest station</small>Grand Central</div>
+    <div><small>Included</small>Pool, gym &amp; Wi-Fi</div>
+    <button class="gold start-plan">Find a room &nbsp; ↗</button>
+  </div>
+  <section class="collection" id="collection" tabindex="-1" aria-label="Explore the hotel">
+    <div class="choices" aria-label="Choose a space">
+      <button data-space="rooms" aria-pressed="true">Rooms &amp; Suites</button>
+      <button data-space="dining" aria-pressed="false">Sky Lounge</button>
+      <button data-space="rooftop" aria-pressed="false">Rooftop Pool</button>
+    </div>
+    <div class="feature">
+      <figure class="gallery">
+        <img decoding="async" loading="lazy" src="media/room.webp" alt="Corner suite with a king bed, freestanding bath and balcony">
+        <img decoding="async" loading="lazy" src="media/club.webp" alt="The brass bar and velvet booths of the Sky Lounge" hidden>
+        <img decoding="async" loading="lazy" src="media/pool.webp" alt="Rooftop pool looking towards the Chrysler Building" hidden>
+        <div class="paging">
+          <button aria-label="Previous room" data-turn="-1">←</button>
+          <span>01 / 03</span>
+          <button aria-label="Next room" data-turn="1">→</button>
+        </div>
+      </figure>
+      <div class="featurecopy" aria-live="polite">
+        <small></small><h2></h2>
+        <div class="room-list" aria-label="Choose your room">
+          <button data-room="0" aria-pressed="true">Corner King</button>
+          <button data-room="1" aria-pressed="false">Skyline King</button>
+          <button data-room="2" aria-pressed="false">Midtown Twin</button>
+        </div>
+        <p></p>
+        <ul></ul>
+        <div class="from-rate"></div><button class="discover"></button>
+      </div>
+    </div>
+  </section>
+  <section class="offer">
+    <div><small>Stay a little longer</small><h2>Three nights, <em>10% off.</em></h2></div>
+    <div><p>Stay three consecutive nights or more in any room. Your savings appear automatically when you check rates.</p>
+    <button class="offer-link">See three-night rates &nbsp; →</button></div>
+  </section>
+  <section id="amenities" tabindex="-1">
+    <div class="amenity-art">
+      <img decoding="async" loading="lazy" src="media/lobby.webp" alt="The marble lobby below three suspended rings of light">
+      <div><small>Hotel amenities</small><h2>The little<br><em>details.</em></h2></div>
+    </div>
+    <div class="services">
+      <details open><summary>In your room</summary><p>Blackout curtains, a choice of pillows and evening turndown. A stocked minibar, espresso machine, filtered water and bedside USB-C charging come with every room.</p></details>
+      <details><summary>Bath &amp; wellness</summary><p>Rainfall showers, cotton robes, slippers and full-size bath products in every room. The Corner King adds a freestanding tub. The fitness studio is open around the clock.</p></details>
+      <details><summary>Rooftop &amp; cabanas</summary><p>Pool access, fresh towels and loungers are included for overnight guests. Ask the concierge about a shaded cabana or a poolside breakfast.</p></details>
+      <details><summary>Dining &amp; room service</summary><p>Choose breakfast in your room or at the Sky Lounge. The evening menu offers small plates, cocktails and alcohol-free drinks. In-room dining continues through the night.</p></details>
+      <details><summary>Concierge &amp; transport</summary><p>The desk is staffed day and night for luggage storage, restaurant bookings and theatre tickets. Airport transfers and valet parking are available for an additional charge.</p></details>
+      <details><summary>Work &amp; connectivity</summary><p>Complimentary Wi-Fi throughout the hotel, a writing desk in every room and printing at reception. Private meeting rooms are available by arrangement.</p></details>
+    </div>
+  </section>
+  <section id="location" tabindex="-1">
+    <div class="district">
+      <small>Explore Midtown East</small>
+      <h2>On our <em>doorstep.</em></h2>
+      <p>Arrive on East 44th Street, between Lexington and Third. The entrance is under the brass canopy. Bell service and luggage storage are available all day.</p>
+      <dl><dt>Chrysler Building</dt><dd>4 min walk</dd><dt>Grand Central Terminal</dt><dd>6 min walk</dd><dt>Bryant Park</dt><dd>14 min walk</dd><dt>Times Square</dt><dd>22 min walk</dd></dl>
+      <details><summary>Airports &amp; transfers</summary><p>Allow 30–60 minutes by car from LaGuardia and 45–90 minutes from JFK or Newark, depending on traffic. Our concierge can arrange a private transfer. Airport shuttle service is unavailable.</p></details>
+      <details><summary>Subway &amp; parking</summary><p>Take the 4, 5, 6, 7 or S to Grand Central–42 St. Valet parking is $85 per night for a standard car, with a separate fee for each re-entry.</p></details>
+    </div>
+    <img decoding="async" loading="lazy" src="frames/1000.jpg" alt="Vesper’s brass canopy and a car at the hotel entrance">
+  </section>
+  <section class="questions">
+    <div><small>Before you arrive</small><h2>Your <em>stay.</em></h2></div>
+    <div>
+      <details><summary>Where is Hotel Vesper?</summary><p>In Midtown Manhattan, New York, with a view of the Chrysler Building from the rooftop and the Corner King Suite.</p></details>
+      <details><summary>When can I arrive and leave?</summary><p>Check in from 3 pm and check out by noon. We can store your luggage on either side of your stay.</p></details>
+      <details><summary>Which room suits a family?</summary><p>The Midtown Twin has two queen beds and sleeps up to four. Both king rooms sleep two.</p></details>
+      <details><summary>What are the cancellation terms?</summary><p>Flexible rates allow cancellation until 3 pm New York time the day before arrival. Later cancellations would incur one night’s room rate. Demo stays can always be removed without a charge.</p></details>
+      <details><summary>Can I request an accessible room?</summary><p>Step-free access runs from the entrance to reception, guest floors and the Sky Lounge. Accessible Skyline King rooms have roll-in showers, grab rails and lowered controls. Ask the desk about specific access needs.</p></details>
+      <details><summary>Are pets welcome?</summary><p>One dog up to 25 lb may stay in a designated room for $75 per stay, arranged separately with the front desk. Service animals are welcome at no charge.</p></details>
+      <details><summary>How do I reserve a room?</summary><p>Compare nightly rates and review every charge before confirming. This fictional hotel uses simulated availability. No payment or personal information is required.</p><button class="gold start-plan">Check rates</button></details>
+    </div>
+  </section>
+  <div class="demo-note">Hotel Vesper is a fictional portfolio project. All hotel information, rates and reservations are simulated. <button id="my-stays">My demo stays</button></div>
+  <footer><img alt="" src="media/mark.webp"><span>Hotel Vesper <em>New York</em></span><a href="#balcony">Back to the skyline &nbsp; ↑</a></footer>
+</article>
+<dialog aria-labelledby="heading">
+  <button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></svg></button>
+  <small>Hotel Vesper &nbsp; / &nbsp; Booking demo</small>
+  <h2 id="heading" tabindex="-1">Plan your stay</h2>
+  <div id="search">
+    <form id="dates">
+      <label>Arrival<input type="date" name="arrival" required></label>
+      <label>Departure<input type="date" name="departure" required></label>
+      <label>Guests<select name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></label>
+      <button class="gold">Check rates</button>
+    </form>
+    <div id="rates" aria-live="polite"></div>
+  </div>
+  <div id="review" hidden></div>
+  <div id="receipt" hidden></div>
+  <div id="saved" hidden></div>
+  <p id="notice" role="status"></p>
+  <div class="demo-line"><span>Simulation only. No payment or real booking.</span><button id="history">My stays</button></div>
+</dialog>
+<script src="segments.js"></script>
+<script src="player.js"></script>
+<script src="reserve.js"></script>
+</body>
+</html>
