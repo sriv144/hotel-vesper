@@ -124,6 +124,18 @@ async function prepare(){
   try{
     const keys=['pool','roof','fish','room','tank','balcony'];
     window.photos=Object.fromEntries(keys.map(key=>[key,'media/'+key+'.webp']));
+    if(touchViewport.matches){
+      // Warm the browser's image cache in pairs, below the active tour video.
+      for(let i=0;i<keys.length;i+=2){
+        await Promise.all(keys.slice(i,i+2).map(key=>new Promise((resolve,reject)=>{
+          const image=new Image();
+          image.fetchPriority='low';
+          image.onload=resolve;
+          image.onerror=reject;
+          image.src=window.photos[key];
+        })));
+      }
+    }
     await Promise.all([script('water.js'),script('flight.bundle.js')]);
     const render=await createFlight(live);delete window.photos;
     for(const t of [0,4,9]){
@@ -221,6 +233,10 @@ function advance(d){
 }
 function advanceFrame(dt){
   const move=leg;
+  if(move.clip?.node.hidden&&Math.min(move.from,move.to)>=2819&&camera){
+    segments.stop();
+    move.clip=null;
+  }
   let u;
   if(move.clip){
     u=segments.progress(move);
@@ -232,12 +248,13 @@ function advanceFrame(dt){
     const ramp=(k<r?k*k/(2*r):k-r/2)/(1-r);
     current=move.from+(move.to-move.from)*(u<.5?ramp:1-ramp);
   }
-  follow(current);
+  if(!touchViewport.matches)follow(current);
   if(u>=1){
     segments.stop();
     const queued=pending;
     leg=null;current=target=move.to;pending=0;
     follow(current);
+    if(current===2819)segments.warmPoolFallback();
     if(queued&&neighbour(current,queued)!==current)advance(queued);
   }
 }
@@ -256,6 +273,7 @@ addEventListener('wheel',e=>{
   carry+=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?innerHeight:1);
   if(previous<7&&Math.abs(carry)>=7)advance(d);
 },{passive:false});
+const touchViewport=matchMedia('(pointer: coarse)');
 let finger=null,claimed=false;
 addEventListener('touchstart',e=>{
   claimed=false;
@@ -304,7 +322,8 @@ function draw(now){
       if(!v.seeking&&v.readyState>=2){current=limit(v.currentTime*FPS);view(v)}
       if(useCamera()){film=false;v.pause()}
     }else current=limit(current+dt*.06);
-    target=current;follow(current);
+    target=current;
+    if(!touchViewport.matches||current>=last)follow(current);
     if(current>=last)pause();
   }else{
     const diff=target-current;
@@ -320,8 +339,10 @@ function draw(now){
     }else current=target-remaining;
   }
   const visible=scrollY<travel+innerHeight*.80;
-  // Start WebGL only after the skyline lands, clear of the last frames of the lift.
-  if(visible&&current>=1990&&!loading)prepare();
+  const flightReady=touchViewport.matches
+    ? current>=1365&&!film&&segments.canPrepareFlight()
+    : current>=1990;
+  if(visible&&flightReady&&!loading)prepare();
   const moved=before!==current||lastPose!==current;
   if(moved){frameView(current);lastPose=current}
   if(useCamera()&&!film&&!leg?.clip&&visible){
@@ -469,9 +490,15 @@ function welcome(){
     cover.addEventListener('transitionend',()=>cover.remove(),{once:true});
     setTimeout(()=>cover.remove(),900);
   }
-  if(location.hash||reduced.matches){finish();cover.remove();return}
+  if(location.hash||reduced.matches){
+    finish();cover.remove();
+    if(!reduced.matches&&current===startFrame)segments.warmFrom(current);
+    return;
+  }
   intro.muted=true;intro.playsInline=true;intro.setAttribute('aria-hidden','true');
   intro.src='assets/arrival.mp4';intro.poster=path(0,'scrub');cover.prepend(intro);
+  intro.addEventListener('canplaythrough',()=>segments.warmFrom(current),{once:true});
+  intro.addEventListener('ended',()=>segments.warmFrom(current),{once:true});
   const prep=[startFrame];
   for(const i of prep){
     const frame=new Image();frame.src=path(i,i===startFrame?'frames':'scrub');

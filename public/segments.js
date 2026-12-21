@@ -3,6 +3,7 @@
 const segments=(()=>{
   let efficient=false, fast=false, buffered=null, active=null;
   const connection=navigator.connection;
+  const touch=matchMedia('(pointer: coarse)');
   const save=()=>connection?.saveData||/2g|3g/.test(connection?.effectiveType);
   const capable=document.createElement('video').canPlayType('video/mp4; codecs="av01.0.09M.08"');
   if(capable&&navigator.mediaCapabilities){
@@ -28,8 +29,9 @@ const segments=(()=>{
     node.removeAttribute('src');node.load();node.remove();
   }
   function source(index,reverse){
-    const rate=efficient&&fast&&index<7&&!save()&&!matchMedia('(pointer: coarse)').matches?120:60;
-    const name=(efficient?'a':'x')+index+'-'+rate+(reverse?'-back':'');
+    const useAv1=efficient&&!touch.matches;
+    const rate=useAv1&&fast&&index<7&&!save()?120:60;
+    const name=(useAv1?'a':'x')+index+'-'+rate+(reverse?'-back':'');
     return {name,rate};
   }
   function open(index,reverse){
@@ -40,7 +42,7 @@ const segments=(()=>{
     const node=document.createElement('video');
     node.muted=true;node.defaultMuted=true;node.playsInline=true;node.hidden=true;
     node.setAttribute('aria-hidden','true');node.disablePictureInPicture=true;
-    node.preload='auto';node.src='media/'+name+'.mp4';
+    node.preload='auto';node.src='media/'+name+'.mp4'+(name.startsWith('x')?'?v=2':'');
     main.insertBefore(node,canvas);
     buffered={node,rate,key};
     return buffered;
@@ -50,8 +52,27 @@ const segments=(()=>{
     if(index>=7&&camera)return;
     open(index,reverse);
   }
+  function warmFrom(position){
+    const index=scenic.findIndex(point=>point>position+.1)-1;
+    if(!active)prime(index,false);
+  }
+  function isBuffered(node){
+    const ranges=node.buffered;
+    for(let i=0;i<ranges.length;i++){
+      if(ranges.start(i)<=node.currentTime+.05&&ranges.end(i)>=node.duration-.05)return true;
+    }
+    return false;
+  }
+  function canPrepareFlight(){
+    return !active||isBuffered(active.node);
+  }
   function stop(){
-    if(active){active.node.pause();active=null}
+    if(active){
+      const {node}=active;
+      active=null;
+      if(node.hidden)discard(node);
+      else node.pause();
+    }
   }
   function hide(except){
     for(const node of main.querySelectorAll('video')){
@@ -79,7 +100,6 @@ const segments=(()=>{
       if(rate===120||efficient)efficient=false;
       stop();move.clip=null;move.from=current;move.elapsed=0;
       move.duration=620+Math.abs(move.to-current)*5.7;
-      if(node.hidden)discard(node);
       wake();
     };
     move.clip={node,first,i,reverse,failed,started:performance.now()};
@@ -97,7 +117,11 @@ const segments=(()=>{
     }
     if(node.hidden)view(node);
     const u=Math.min(1,node.currentTime/(node.duration-1/60));
-    if(!clip.next&&u>.5&&(pending||(!reverse&&i<6))){
+    // Look ahead once the current request has enough data to finish the shot.
+    // Early on constrained connections, use the remaining bandwidth for this clip.
+    const remaining=node.duration-node.currentTime;
+    const throughEnd=isBuffered(node);
+    if(!clip.next&&(throughEnd||remaining<.20)&&(pending||(!reverse&&i<6))){
       clip.next=true;
       prime(i+(reverse?-1:1),reverse);
     }
@@ -107,5 +131,8 @@ const segments=(()=>{
     displayed=Math.round(current);
     return u;
   }
-  return {start,progress,stop,hide,prime};
+  function warmPoolFallback(){
+    if(!camera&&!buffered)prime(7,false);
+  }
+  return {start,progress,stop,hide,warmFrom,warmPoolFallback,canPrepareFlight};
 })();
