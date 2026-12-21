@@ -283,6 +283,9 @@ function seek(i){
 async function play(){
   if(playing||leg){glide(nearest(current));return}
   if(current>=last-.01){navigate('#hotel');return}
+  // Browsers may center a focused control before its scroll event arrives.
+  // Start the film from the visible composition, even with a pending focus scroll.
+  clearTimeout(nativeTimer);follow(current);
   playing=true;requested=-1;film=!useCamera();
   if(film){
     v.currentTime=current/FPS;
